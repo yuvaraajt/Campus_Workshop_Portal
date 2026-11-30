@@ -44,6 +44,7 @@ class ProfileForm(forms.ModelForm):
         return photo
 
 
+
 class WorkshopForm(forms.ModelForm):
     session_date = forms.DateTimeField(
         input_formats=["%Y-%m-%dT%H:%M"],
@@ -52,29 +53,73 @@ class WorkshopForm(forms.ModelForm):
 
     class Meta:
         model = Workshop
-        fields = ["title", "speaker_name", "speaker_email", "session_date",
-                  "duration_minutes", "venue", "seat_limit", "description"]
-        widgets = {"description": forms.Textarea(attrs={"rows": 4})}
+        fields = [
+            "title", "speaker_name", "speaker_email",
+            "session_date", "duration_minutes",
+            "venue", "seat_limit", "description"
+        ]
+        widgets = {
+            "description": forms.Textarea(attrs={"rows": 4})
+        }
+
+    def clean_speaker_name(self):
+        name = self.cleaned_data["speaker_name"].strip()
+
+        import re
+        if not re.fullmatch(r"[A-Za-z][A-Za-z .'-]*", name):
+            raise forms.ValidationError(
+                "Speaker name must contain only letters, spaces, hyphens, apostrophes or periods."
+            )
+        return name
+
+    def clean_speaker_email(self):
+        email = self.cleaned_data["speaker_email"].strip().lower()
+
+        if not email.endswith("@gmail.com"):
+            raise forms.ValidationError(
+                "Please enter a valid Gmail address (example@gmail.com)."
+            )
+        return email
+
+    def clean_venue(self):
+        venue = self.cleaned_data["venue"].strip()
+
+        if not any(char.isalpha() for char in venue):
+            raise forms.ValidationError(
+                "Enter a valid venue name or address, not just numbers."
+            )
+        return venue
 
     def clean_seat_limit(self):
         value = self.cleaned_data["seat_limit"]
         if value <= 0:
-            raise ValidationError("Seat capacity must be positive.")
+            raise forms.ValidationError(
+                "Seat capacity must be positive."
+            )
         return value
 
     def clean_duration_minutes(self):
         value = self.cleaned_data["duration_minutes"]
         if not 1 <= value <= 720:
-            raise ValidationError("Duration must be between 1 and 720 minutes.")
+            raise forms.ValidationError(
+                "Duration must be between 1 and 720 minutes."
+            )
         return value
 
 
 class ProposalForm(forms.ModelForm):
     proposed_date = forms.DateTimeField(
         input_formats=["%Y-%m-%dT%H:%M"],
-        widget=forms.DateTimeInput(attrs={"type": "datetime-local"})
+        widget=forms.DateTimeInput(
+            attrs={"type": "datetime-local"}
+        )
     )
 
     class Meta:
         model = WorkshopProposal
-        fields = ["title", "proposed_speaker", "proposed_date", "description"]
+        fields = [
+            "title",
+            "proposed_speaker",
+            "proposed_date",
+            "description"
+        ]
