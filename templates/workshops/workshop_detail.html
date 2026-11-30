@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ workshop.title }}{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'workshop_list' %}">← All workshops</a>
+<article class="detail-card">
+  <span class="badge green">Workshop session</span><h1>{{ workshop.title }}</h1>
+  <p class="lead">Presented by {{ workshop.speaker_name }}</p>
+  <div class="detail-grid">
+    <div><small>DATE & TIME</small><strong>{{ workshop.session_date|date:"M d, Y · H:i" }}</strong></div>
+    <div><small>VENUE</small><strong>{{ workshop.venue }}</strong></div>
+    <div><small>SEAT CAPACITY</small><strong>{{ workshop.seat_limit }} participants</strong></div>
+    <div><small>DURATION</small><strong>{{ workshop.duration_minutes }} minutes</strong></div>
+  </div>
+  <h3>About this session</h3><p>{{ workshop.description|linebreaks }}</p>
+  <p class="muted">Speaker contact: {{ workshop.speaker_email }}</p>
+  {% if user.is_authenticated and user == workshop.created_by or user.is_staff %}
+  <div class="actions"><a class="button secondary" href="{% url 'workshop_update' workshop.pk %}">Edit</a><a class="button danger" href="{% url 'workshop_delete' workshop.pk %}">Delete</a></div>{% endif %}
+</article>
+{% endblock %}

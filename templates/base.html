@@ -1,0 +1,31 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Workshop Portal{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="{% url 'workshop_list' %}">Campus<span>Workshops</span></a>
+  <nav>
+    <a href="{% url 'workshop_list' %}">Workshops</a>
+    {% if user.is_authenticated %}
+      <a href="{% url 'workshop_create' %}">Add Workshop</a>
+      <a href="{% url 'proposal_create' %}">Propose</a>
+      <a href="{% url 'my_proposals' %}">My Proposals</a>
+      <a href="{% url 'profile' %}">Profile</a>
+      <form class="inline" method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="nav-button">Logout</button></form>
+    {% else %}
+      <a href="{% url 'login' %}">Login</a><a class="nav-cta" href="{% url 'signup' %}">Sign up</a>
+    {% endif %}
+  </nav>
+</header>
+<main class="container">
+  {% if messages %}{% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}{% endif %}
+  {% block content %}{% endblock %}
+</main>
+<footer>Department of Computer Science · Workshop & Speaker Portal</footer>
+</body>
+</html>
