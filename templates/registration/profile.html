@@ -1,1 +1,117 @@
-{% extends "base.html" %}{% block title %}My profile{% endblock %}{% block content %}<div class="form-wrap"><h1>My profile</h1>{% if profile_obj.photo %}<img class="avatar" src="{{ profile_obj.photo.url }}" alt="Profile photo">{% endif %}<p>{{ user.username }} · {{ user.email }}</p><form method="post" enctype="multipart/form-data" class="form-card">{% csrf_token %}{{ form.as_p }}<button class="button">Update photo</button></form></div>{% endblock %}
+
+{% extends "base.html" %}
+
+{% block title %}My Profile | Campus Workshops{% endblock %}
+
+{% block content %}
+
+<div class="profile-page">
+
+    <div class="profile-banner">
+        <div>
+            <p class="profile-eyebrow">YOUR ACCOUNT</p>
+            <h1>My Profile</h1>
+            <p>Manage your identity and personal profile settings.</p>
+        </div>
+        <div class="profile-banner-icon">✦</div>
+    </div>
+
+    <div class="profile-layout">
+
+        <section class="profile-summary">
+
+            <div class="profile-avatar-wrapper">
+                {% if profile_obj.photo %}
+                    <img class="profile-avatar"
+                         src="{{ profile_obj.photo.url }}"
+                         alt="Profile photo">
+                {% else %}
+                    <div class="profile-avatar-placeholder">
+                        {{ user.username|first|upper }}
+                    </div>
+                {% endif %}
+                <span class="profile-online-indicator"></span>
+            </div>
+
+            <h2>{{ user.username }}</h2>
+            <p class="profile-email">{{ user.email }}</p>
+
+            <div class="member-badge">
+                <span>✦</span> Campus Member
+            </div>
+
+            <div class="profile-divider"></div>
+
+            <div class="profile-detail">
+                <span>ACCOUNT NAME</span>
+                <strong>{{ user.username }}</strong>
+            </div>
+
+            <div class="profile-detail">
+                <span>EMAIL ADDRESS</span>
+                <strong>{{ user.email|default:"Not provided" }}</strong>
+            </div>
+
+        </section>
+
+        <section class="profile-settings">
+
+            <div class="settings-heading">
+                <div>
+                    <p class="eyebrow">PROFILE SETTINGS</p>
+                    <h2>Update your photo</h2>
+                    <p>Keep your account recognizable with a profile picture.</p>
+                </div>
+                <div class="settings-icon">◎</div>
+            </div>
+
+            <form method="post"
+                  enctype="multipart/form-data"
+                  class="profile-form">
+
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="message error">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                {% for field in form %}
+                    <div class="profile-field">
+                        <label for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                        </label>
+
+                        {{ field }}
+
+                        {% if field.help_text %}
+                            <small>{{ field.help_text }}</small>
+                        {% endif %}
+
+                        {% for error in field.errors %}
+                            <small class="error">{{ error }}</small>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+
+                <div class="profile-actions">
+                    <button type="submit" class="button">
+                        Save changes →
+                    </button>
+                </div>
+
+            </form>
+
+            <div class="profile-tip">
+                <span>ⓘ</span>
+                <p>Use a clear profile image. Your uploaded photo will represent you across the portal.</p>
+            </div>
+
+        </section>
+
+    </div>
+
+</div>
+
+{% endblock %}
