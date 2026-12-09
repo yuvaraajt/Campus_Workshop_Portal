@@ -22,9 +22,11 @@
 
             <div class="profile-avatar-wrapper">
                 {% if profile_obj.photo %}
-                    <img class="profile-avatar"
-                         src="{{ profile_obj.photo.url }}"
-                         alt="Profile photo">
+                    <img
+    class="profile-avatar"
+    src="{% static 'images/Banner.jpg' %}"
+    alt="Profile photo"
+>
                 {% else %}
                     <div class="profile-avatar-placeholder">
                         {{ user.username|first|upper }}
