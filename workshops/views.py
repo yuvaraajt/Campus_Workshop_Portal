@@ -76,16 +76,31 @@ def signup(request):
 
 @login_required
 def profile(request):
-    profile_obj, _ = request.user.__class__.objects.get_or_create(username=request.user.username)
     from .models import Profile
-    profile_obj, _ = Profile.objects.get_or_create(user=request.user)
-    form = ProfileForm(request.POST or None, request.FILES or None, instance=profile_obj)
+
+    profile_obj, _ = Profile.objects.get_or_create(
+        user=request.user
+    )
+
+    form = ProfileForm(
+        request.POST or None,
+        request.FILES or None,
+        instance=profile_obj
+    )
+
     if request.method == "POST" and form.is_valid():
         form.save()
         messages.success(request, "Profile photo updated.")
         return redirect("profile")
-    return render(request, "registration/profile.html", {"form": form, "profile_obj": profile_obj})
 
+    return render(
+        request,
+        "registration/profile.html",
+        {
+            "form": form,
+            "profile_obj": profile_obj
+        }
+    )
 
 @login_required
 def proposal_create(request):
