@@ -73,32 +73,20 @@ def signup(request):
         return redirect("workshop_list")
     return render(request, "registration/signup.html", {"form": form})
 
-
 @login_required
 def profile(request):
     from .models import Profile
 
-    profile_obj, _ = Profile.objects.get_or_create(
+    profile_obj, created = Profile.objects.get_or_create(
         user=request.user
     )
-
-    form = ProfileForm(
-        request.POST or None,
-        request.FILES or None,
-        instance=profile_obj
-    )
-
-    if request.method == "POST" and form.is_valid():
-        form.save()
-        messages.success(request, "Profile photo updated.")
-        return redirect("profile")
 
     return render(
         request,
         "registration/profile.html",
         {
-            "form": form,
-            "profile_obj": profile_obj
+            "profile_obj": profile_obj,
+            "form": ProfileForm(instance=profile_obj)
         }
     )
 
